@@ -1,0 +1,17 @@
+/*
+ * Copyright (c) 2026 The Zephyr Project Contributors.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Guition JC3248W535EN (AXS15231B panel): LVGL pointer input glue routing
+ * the AXS15231B touch controller into LVGL. Panel, touch and backlight
+ * nodes live in the board DTS. The initial software UI rotation comes
+ * from APP_ROTATION_DEG (sw_rotation.c).
+ */
+
+/ {
+	lvgl_pointer {
+		compatible = "zephyr,lvgl-pointer-input";
+		input = <&touch_axs15231b>;
+		display = <&axs15231b>;
+	};
+};

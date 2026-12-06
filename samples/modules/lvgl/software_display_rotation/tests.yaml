@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+sample:
+  description: Demonstrating software display rotation using LVGL
+  name: LVGL software display rotation
+tests:
+  sample.modules.lvgl.software_display_rotation:
+    filter: dt_chosen_enabled("zephyr,display")
+    min_flash: 250
+    min_ram: 32
+    harness: none
+    tags:
+      - samples
+      - display
+      - gui
+      - lvgl
+    modules:
+      - lvgl
+    integration_platforms:
+      - native_sim
+    platform_allow:
+      - native_sim

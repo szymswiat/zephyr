@@ -5,7 +5,11 @@
  */
 
 #include <zephyr/kernel.h>
+#include <zephyr/devicetree.h>
 #include <zephyr/drivers/display.h>
+#if defined(CONFIG_LED) && DT_NODE_EXISTS(DT_NODELABEL(backlight_pwm))
+#include <zephyr/drivers/led.h>
+#endif
 #include <lvgl.h>
 #include <lvgl_mem.h>
 #include <lvgl_zephyr.h>
@@ -67,6 +71,14 @@ int main(void)
 		LOG_ERR("Failed to turn blanking off (error %d)", ret);
 		return 0;
 	}
+
+#if defined(CONFIG_LED) && DT_NODE_EXISTS(DT_NODELABEL(backlight_pwm))
+	const struct device *backlight = DEVICE_DT_GET(DT_PARENT(DT_NODELABEL(backlight_pwm)));
+
+	if (!device_is_ready(backlight) || led_set_brightness(backlight, 0U, 30U) != 0) {
+		LOG_WRN("backlight brightness not set via LED API");
+	}
+#endif
 
 #ifdef CONFIG_LV_Z_MEM_POOL_SYS_HEAP
 	lvgl_print_heap_info(false);

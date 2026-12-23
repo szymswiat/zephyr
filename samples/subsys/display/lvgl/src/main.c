@@ -14,6 +14,10 @@
 #include <zephyr/kernel.h>
 #include <lvgl_input_device.h>
 
+#if defined(CONFIG_LED) && DT_NODE_EXISTS(DT_NODELABEL(backlight_pwm))
+#include <zephyr/drivers/led.h>
+#endif
+
 #define LOG_LEVEL CONFIG_LOG_DEFAULT_LEVEL
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(app);
@@ -148,6 +152,14 @@ int main(void)
 		LOG_ERR("Failed to turn blanking off (error %d)", ret);
 		return 0;
 	}
+
+#if defined(CONFIG_LED) && DT_NODE_EXISTS(DT_NODELABEL(backlight_pwm))
+	const struct device *backlight = DEVICE_DT_GET(DT_PARENT(DT_NODELABEL(backlight_pwm)));
+
+	if (device_is_ready(backlight)) {
+		(void)led_set_brightness(backlight, 0U, 30U);
+	}
+#endif
 
 	while (1) {
 		if ((count % 100) == 0U) {

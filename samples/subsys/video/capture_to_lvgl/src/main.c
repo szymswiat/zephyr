@@ -22,24 +22,56 @@ LOG_MODULE_REGISTER(main, CONFIG_LOG_DEFAULT_LEVEL);
 #error No display chosen in devicetree. Missing "--shield" flag?
 #endif
 
+static lv_color_format_t pixel_format_to_lvgl_color_format(pixel_format_t format)
+{
+	switch (format) {
+	case PIXEL_FORMAT_ARGB_8888:
+		return LV_COLOR_FORMAT_ARGB8888;
+	case PIXEL_FORMAT_RGB_888:
+	case PIXEL_FORMAT_BGR_888:
+		return LV_COLOR_FORMAT_RGB888;
+	case PIXEL_FORMAT_RGB_565:
+		return LV_COLOR_FORMAT_RGB565;
+	case PIXEL_FORMAT_RGB_565X:
+		return LV_COLOR_FORMAT_RGB565_SWAPPED;
+	case PIXEL_FORMAT_L_8:
+		return LV_COLOR_FORMAT_L8;
+	case PIXEL_FORMAT_AL_88:
+		return LV_COLOR_FORMAT_AL88;
+	default:
+		return LV_COLOR_FORMAT_UNKNOWN;
+	}
+}
+
 int main(void)
 {
 	struct video_buffer *buffers[2];
 	struct video_buffer *vbuf = &(struct video_buffer){};
 	const struct device *display_dev;
 	const struct device *video_dev;
+	struct display_capabilities display_caps;
 	struct video_format fmt;
 	struct video_caps caps;
 	enum video_buf_type type = VIDEO_BUF_TYPE_OUTPUT;
 	struct video_selection sel = {
 		.type = VIDEO_BUF_TYPE_OUTPUT,
 	};
+	lv_color_format_t video_img_color_format;
 	int i = 0;
 	int err;
 
 	display_dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 	if (!device_is_ready(display_dev)) {
 		LOG_ERR("Device not ready, aborting test");
+		return 0;
+	}
+
+	display_get_capabilities(display_dev, &display_caps);
+	video_img_color_format =
+		pixel_format_to_lvgl_color_format(display_caps.current_pixel_format);
+	if (video_img_color_format == LV_COLOR_FORMAT_UNKNOWN) {
+		LOG_ERR("Unsupported display pixel format %u",
+			display_caps.current_pixel_format);
 		return 0;
 	}
 
@@ -170,7 +202,7 @@ int main(void)
 		.header.w = CONFIG_VIDEO_WIDTH,
 		.header.h = CONFIG_VIDEO_HEIGHT,
 		.data_size = CONFIG_VIDEO_WIDTH * CONFIG_VIDEO_HEIGHT * sizeof(lv_color_t),
-		.header.cf = LV_COLOR_FORMAT_NATIVE,
+		.header.cf = video_img_color_format,
 	};
 
 	lv_obj_t *screen = lv_img_create(lv_scr_act());

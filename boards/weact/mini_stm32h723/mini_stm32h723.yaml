@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+identifier: mini_stm32h723
+name: WeAct Studio MiniSTM32H723 Core Board
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+ram: 320
+flash: 1024
+supported:
+  - gpio
+  - counter
+  - i2c
+  - spi
+  - backup_sram
+  - watchdog
+  - mspi
+  - video
+  - usb_device
+  - usbd
+  - sdhc
+  - adc
+  - rtc
+vendor: weact
